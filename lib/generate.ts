@@ -1,9 +1,5 @@
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 type GenerateResult = {
   sdkVersion: string;
   noSdkVersion: string;
@@ -36,6 +32,12 @@ function safeParse(raw: string): Partial<GenerateResult> | null {
 }
 
 export async function generateCode(useCase: string): Promise<GenerateResult> {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error("Missing OPENAI_API_KEY");
+  }
+
+  const openai = new OpenAI({ apiKey });
   const prompt = `
 Return JSON only with keys:
 sdkVersion, noSdkVersion, backendFlow
